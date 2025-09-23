@@ -1,0 +1,50 @@
+# Source files - only publish compiled dist
+src/
+test/
+test-data/
+
+# Development files
+*.ts
+!dist/**/*.d.ts
+tsconfig.json
+bun.lock
+.git/
+.gitignore
+
+# Test and development scripts
+*-test.ts
+*-test.js
+test-*.ts
+test-*.js
+debug-*.ts
+debug-*.js
+comprehensive-test.ts
+example.ts
+example.js
+TestDB.ts
+investigate-test.ts
+sstable-debug.ts
+final-validation-test.ts
+index-performance-test.ts
+no-index-test.ts
+
+# Documentation that shouldn't be in package
+Task.md
+assets/
+
+# Runtime data directories
+data/
+logs/
+*.log
+
+# Environment files
+.env
+.env.*
+
+# IDE files
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db

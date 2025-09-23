@@ -1,26 +1,42 @@
 {
-  "name": "nosqlite",
-  "version": "1.0.0",
-  "description": "A high-performance, disk-based NoSQL database library for Node.js with LSM-Tree architecture",
+  "name": "qd-nosqlite",
+  "version": "1.0.2",
+  "description": "A high-performance, disk-based NoSQL database library for Node.js with LSM-Tree architecture and MongoDB-compatible API",
   "main": "dist/index.js",
   "module": "dist/index.js",
   "types": "dist/index.d.ts",
   "type": "module",
   "private": false,
+  "engines": {
+    "node": ">=16.0.0"
+  },
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch",
     "test": "bun test",
-    "clean": "rm -rf dist"
+    "clean": "rm -rf dist",
+    "prepublishOnly": "npm run clean && npm run build",
+    "prepare": "npm run build"
   },
   "files": [
-    "dist/**/*"
+    "dist/**/*",
+    "README.md",
+    "LICENSE",
+    "Usage.md"
   ],
   "exports": {
     ".": {
       "import": "./dist/index.js",
       "types": "./dist/index.d.ts"
     }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pallavsharma505/NoSQLite.git"
+  },
+  "homepage": "https://github.com/pallavsharma505/NoSQLite#readme",
+  "bugs": {
+    "url": "https://github.com/pallavsharma505/NoSQLite/issues"
   },
   "devDependencies": {
     "@types/bun": "latest",
@@ -39,7 +55,16 @@
     "lsm-tree",
     "sqlite",
     "disk-based",
-    "high-performance"
+    "high-performance",
+    "mongodb-compatible",
+    "typescript",
+    "btree",
+    "indexing",
+    "document-database",
+    "embedded-database",
+    "wal",
+    "compaction",
+    "bloom-filter"
   ],
   "author": "NoSQLite Team",
   "license": "MIT"

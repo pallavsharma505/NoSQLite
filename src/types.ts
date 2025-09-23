@@ -106,10 +106,10 @@ export interface MemtableEntry {
  */
 export interface SkipListNode {
   key: string;
-  value: Buffer | null;
-  timestamp: number;
-  type: 'PUT' | 'DELETE';
-  levels: number;
+  value: MemtableEntry | null;
+  timestamp?: number;
+  type?: 'PUT' | 'DELETE';
+  levels?: number;
   forward: (SkipListNode | null)[];
 }
 
@@ -118,10 +118,11 @@ export interface SkipListNode {
  */
 export interface WALEntry {
   key: string;
-  value: Buffer | null;
+  value?: Buffer | null;
   timestamp: number;
-  type: 'PUT' | 'DELETE';
-  checksum: string;
+  type: 'PUT' | 'DELETE' | 'BATCH_START' | 'BATCH_END';
+  checksum?: string;
+  collection?: string;
 }
 
 /**
@@ -132,9 +133,19 @@ export interface SSTableMetadata {
   minKey: string;
   maxKey: string;
   entryCount: number;
+  keyCount?: number;
   fileSize: number;
   bloomFilter: BloomFilter;
   createdAt: number;
+}
+
+/**
+ * SSTable index entry for efficient key lookups
+ */
+export interface SSTableIndexEntry {
+  lastKey: string;
+  offset: number;
+  size: number;
 }
 
 /**
@@ -191,8 +202,8 @@ export interface QueryStep {
 export interface BTreeNode {
   isLeaf: boolean;
   keys: string[];
-  values?: DocumentId[][]; // Array of arrays for leaf nodes to support multiple values per key
-  children?: BTreeNode[]; // Only for internal nodes
+  values: DocumentId[][]; // Array of arrays for leaf nodes to support multiple values per key
+  children: BTreeNode[]; // Array for internal nodes
   parent?: BTreeNode;
 }
 
@@ -216,6 +227,7 @@ export interface CompactionTask {
   level: number;
   inputTables: string[];
   outputTable: string;
+  outputLevel: number;
   estimatedSize: number;
 }
 

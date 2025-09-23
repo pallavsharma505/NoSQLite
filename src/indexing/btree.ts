@@ -53,7 +53,7 @@ export class BTree {
       // If root is full, split it
       if (this.isFull(this.root)) {
         const newRoot = this.createNode(false);
-        newRoot.children = [0]; // Reference to old root (simplified)
+        newRoot.children = [this.root]; // Reference to old root
         this.splitChild(newRoot, 0);
         this.root = newRoot;
       }
@@ -213,7 +213,7 @@ export class BTree {
 
     if (node.isLeaf) {
       // Find position to insert
-      while (i >= 0 && key < node.keys[i]) {
+      while (i >= 0 && node.keys[i] && key < node.keys[i]!) {
         i--;
       }
 
@@ -230,7 +230,7 @@ export class BTree {
       }
     } else {
       // Find child to insert into
-      while (i >= 0 && key < node.keys[i]) {
+      while (i >= 0 && node.keys[i] && key < node.keys[i]!) {
         i--;
       }
       i++;
@@ -240,7 +240,7 @@ export class BTree {
       
       if (this.isFull(childNode)) {
         this.splitChild(node, i);
-        if (key > node.keys[i]) {
+        if (node.keys[i] && key > node.keys[i]!) {
           i++;
         }
       }
@@ -275,6 +275,9 @@ export class BTree {
 
     // Move middle key up to parent
     const middleKey = fullChild.keys[midIndex];
+    if (!middleKey) {
+      throw new Error('Invalid middle key during split');
+    }
     fullChild.keys.splice(midIndex);
     
     if (fullChild.isLeaf && fullChild.values) {
@@ -284,7 +287,7 @@ export class BTree {
     // Insert middle key and new child into parent
     parentNode.keys.splice(childIndex, 0, middleKey);
     if (parentNode.children) {
-      parentNode.children.splice(childIndex + 1, 0, this.saveChildNode(newChild));
+      parentNode.children.splice(childIndex + 1, 0, newChild);
     }
   }
 
@@ -295,7 +298,7 @@ export class BTree {
     let i = 0;
     
     // Find the key or the child to search
-    while (i < node.keys.length && key > node.keys[i]) {
+    while (i < node.keys.length && node.keys[i] && key > node.keys[i]!) {
       i++;
     }
 
@@ -379,7 +382,7 @@ export class BTree {
     let i = 0;
     
     // Find the key
-    while (i < node.keys.length && key > node.keys[i]) {
+    while (i < node.keys.length && node.keys[i] && key > node.keys[i]!) {
       i++;
     }
 
@@ -421,14 +424,6 @@ export class BTree {
   private loadChildNode(_parentNode: BTreeNode, _childIndex: number): BTreeNode {
     // Simplified implementation - in reality, this would load from disk using the child reference
     return this.createNode(true);
-  }
-
-  /**
-   * Simplified child node saving (in real implementation, this would handle disk I/O)
-   */
-  private saveChildNode(_childNode: BTreeNode): number {
-    // Simplified implementation - in reality, this would save to disk and return file offset
-    return 0;
   }
 
   /**

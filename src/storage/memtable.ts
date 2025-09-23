@@ -21,7 +21,7 @@ export class SkipList {
     // Create sentinel head node
     this.head = {
       key: '',
-      value: { key: '', value: null, timestamp: 0 },
+      value: { key: '', value: null, timestamp: 0, type: 'DELETE' },
       forward: new Array(maxLevel + 1).fill(null) as (SkipListNode | null)[]
     };
   }
@@ -123,7 +123,8 @@ export class SkipList {
       current.value = {
         key,
         value: null, // null indicates tombstone
-        timestamp: Date.now()
+        timestamp: Date.now(),
+        type: 'DELETE'
       };
       return true;
     }
@@ -138,7 +139,9 @@ export class SkipList {
     let current = this.head.forward[0];
     
     while (current) {
-      yield [current.key, current.value];
+      if (current.value) {
+        yield [current.key, current.value];
+      }
       current = current.forward[0];
     }
   }
@@ -170,7 +173,7 @@ export class SkipList {
   clear(): void {
     this.head = {
       key: '',
-      value: { key: '', value: null, timestamp: 0 },
+      value: { key: '', value: null, timestamp: 0, type: 'DELETE' },
       forward: new Array(this.maxLevel + 1).fill(null) as (SkipListNode | null)[]
     };
     this.level = 0;
@@ -195,7 +198,9 @@ export class SkipList {
       if (endKey && current.key > endKey) {
         break;
       }
-      yield [current.key, current.value];
+      if (current.value) {
+        yield [current.key, current.value];
+      }
       current = current.forward[0];
     }
   }
@@ -238,7 +243,8 @@ export class Memtable {
     const entry: MemtableEntry = {
       key,
       value,
-      timestamp
+      timestamp,
+      type: 'PUT'
     };
 
     // Estimate size (key + value + overhead)
@@ -273,7 +279,8 @@ export class Memtable {
     const tombstone: MemtableEntry = {
       key,
       value: null, // null indicates tombstone
-      timestamp
+      timestamp,
+      type: 'DELETE'
     };
 
     const existingEntry = this.skipList.search(key);

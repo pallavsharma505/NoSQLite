@@ -360,7 +360,24 @@ export class Collection {
     definition: IndexDefinition,
     options: IndexOptions = {}
   ): Promise<string> {
-    return await this.indexManager.createIndex(definition, options);
+    // Create the index structure
+    const indexName = await this.indexManager.createIndex(definition, options);
+    
+    // Backfill existing documents into the new index
+    try {
+      const allDocuments = await this.storage.scan();
+      
+      for (const document of allDocuments) {
+        await this.indexManager.insertDocument(document);
+      }
+      
+      console.log(`Backfilled ${allDocuments.length} documents into index '${indexName}'`);
+    } catch (error) {
+      console.error(`Failed to backfill index '${indexName}':`, error);
+      // Don't throw here - the index was created successfully, just not backfilled
+    }
+    
+    return indexName;
   }
 
   /**

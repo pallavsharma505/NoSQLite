@@ -1,0 +1,10 @@
+{
+  "name": "age_index",
+  "definition": {
+    "age": 1
+  },
+  "options": {
+    "name": "age_index"
+  },
+  "createdAt": 1758620380787
+}

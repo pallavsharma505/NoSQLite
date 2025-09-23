@@ -1,7 +1,7 @@
 import * as fs from 'fs/promises';
 import * as path from 'path';
 import { createHash } from 'crypto';
-import { SSTableIndex, SSTableMetadata, MemtableEntry, BloomFilter } from '../types.js';
+import { SSTableIndexEntry, SSTableMetadata, MemtableEntry, BloomFilter } from '../types.js';
 import { StorageError } from '../errors.js';
 
 /**
@@ -80,7 +80,7 @@ export class SSTable {
   private indexPath: string;
   private metadataPath: string;
   private bloomFilterPath: string;
-  private index: SSTableIndex[] = [];
+  private index: SSTableIndexEntry[] = [];
   private metadata: SSTableMetadata | null = null;
   private bloomFilter: SimpleBloomFilter | null = null;
 
@@ -112,7 +112,7 @@ export class SSTable {
       
       // Write data blocks and build index
       const fileHandle = await fs.open(this.filePath, 'w');
-      const indexEntries: SSTableIndex[] = [];
+      const indexEntries: SSTableIndexEntry[] = [];
       let currentOffset = 0;
       const blockSize = 4096; // 4KB blocks
       let currentBlock: [string, MemtableEntry][] = [];
@@ -179,8 +179,10 @@ export class SSTable {
         level: this.level,
         minKey: firstKey,
         maxKey: lastKey,
+        entryCount: entries.length,
         keyCount: entries.length,
         fileSize: stats.size,
+        bloomFilter: this.bloomFilter,
         createdAt: Date.now()
       };
 
@@ -382,14 +384,19 @@ export class SSTable {
       }
       offset += valueLength;
 
-      const entry: MemtableEntry = { key, value, timestamp };
+      const entry: MemtableEntry = { 
+        key, 
+        value, 
+        timestamp, 
+        type: value === null ? 'DELETE' : 'PUT' 
+      };
       entries.push([key, entry]);
     }
 
     return entries;
   }
 
-  private async writeIndex(indexEntries: SSTableIndex[]): Promise<void> {
+  private async writeIndex(indexEntries: SSTableIndexEntry[]): Promise<void> {
     const data = JSON.stringify(indexEntries);
     await fs.writeFile(this.indexPath, data, 'utf8');
   }

@@ -49,6 +49,33 @@ export class DocumentStorage {
   }
 
   /**
+   * Scan all documents (for full table scan)
+   */
+  async scan(): Promise<Document[]> {
+    try {
+      const entries = await this.storageEngine.getRange();
+      const documents: Document[] = [];
+      
+      for (const [key, buffer] of entries) {
+        if (buffer) { // Skip deleted entries (tombstones)
+          try {
+            const documentString = buffer.toString('utf8');
+            const document = JSON.parse(documentString) as Document;
+            document._id = key; // Ensure document has its ID
+            documents.push(document);
+          } catch (parseError) {
+            console.error(`Failed to parse document ${key}:`, parseError);
+          }
+        }
+      }
+      
+      return documents;
+    } catch (error) {
+      throw new StorageError(`Failed to scan documents: ${error}`);
+    }
+  }
+
+  /**
    * Initialize storage
    */
   async initialize(): Promise<void> {

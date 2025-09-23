@@ -233,15 +233,13 @@ export class QueryPlanner {
    * Execute full scan step
    */
   private async executeFullScan(): Promise<Document[]> {
-    // For now, get all documents from storage engine
-    // In a real implementation, this would iterate through all SSTables and memtable
-    const documents: Document[] = [];
-    
-    // This is a simplified implementation
-    // In practice, you'd iterate through memtable and all SSTables
-    console.log('Warning: Full scan not fully implemented - using empty result set');
-    
-    return documents;
+    try {
+      // Get all documents from storage
+      return await this.documentStorage.scan();
+    } catch (error) {
+      console.error('Full scan failed:', error);
+      throw new Error(`Full scan failed: ${error}`);
+    }
   }
 
   /**

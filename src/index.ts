@@ -11,7 +11,7 @@
  * 
  * @example
  * ```typescript
- * import { NoSQLite } from 'nosqlite';
+ * import { NoSQLite } from 'qd-nosqlite';
  * 
  * const db = new NoSQLite('./data');
  * await db.initialize();

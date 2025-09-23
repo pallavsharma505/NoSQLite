@@ -1,0 +1,10 @@
+{
+  "name": "city_index",
+  "definition": {
+    "city": 1
+  },
+  "options": {
+    "name": "city_index"
+  },
+  "createdAt": 1758620380789
+}

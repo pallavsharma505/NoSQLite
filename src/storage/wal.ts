@@ -84,14 +84,14 @@ export class WriteAheadLog {
 
     const batchStart: WALEntry = {
       type: 'BATCH_START',
-      collection: firstEntry.collection,
+      collection: firstEntry.collection || '',
       key: '',
       timestamp: Date.now()
     };
 
     const batchEnd: WALEntry = {
       type: 'BATCH_END',
-      collection: firstEntry.collection,
+      collection: firstEntry.collection || '',
       key: '',
       timestamp: Date.now()
     };
