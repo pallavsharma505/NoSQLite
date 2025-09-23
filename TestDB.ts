@@ -1,0 +1,1 @@
+console.log("NoSQLite v1.0.0 - A lightweight NoSQL database solution");

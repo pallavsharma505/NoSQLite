@@ -1,12 +1,46 @@
 {
   "name": "nosqlite",
-  "module": "index.ts",
+  "version": "1.0.0",
+  "description": "A high-performance, disk-based NoSQL database library for Node.js with LSM-Tree architecture",
+  "main": "dist/index.js",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
   "type": "module",
-  "private": true,
+  "private": false,
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test": "bun test",
+    "clean": "rm -rf dist"
+  },
+  "files": [
+    "dist/**/*"
+  ],
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
   "devDependencies": {
-    "@types/bun": "latest"
+    "@types/bun": "latest",
+    "@types/node": "^20.0.0",
+    "@types/uuid": "^9.0.0"
   },
   "peerDependencies": {
     "typescript": "^5"
-  }
+  },
+  "dependencies": {
+    "uuid": "^10.0.0"
+  },
+  "keywords": [
+    "nosql",
+    "database",
+    "lsm-tree",
+    "sqlite",
+    "disk-based",
+    "high-performance"
+  ],
+  "author": "NoSQLite Team",
+  "license": "MIT"
 }
